@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard - Campus Election</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #1e2533; color: #fff; margin: 30px; }
+        h1, h2 { color: #1c7bd3; text-align: center; }
+        .candidate-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px,1fr)); gap: 20px; margin-top: 20px; }
+        .candidate-card { background: #252d42; border-radius: 12px; padding: 20px; text-align: center; box-shadow: 0 6px 12px rgba(0,0,0,0.3); }
+        .candidate-card img { width: 150px; height: 150px; object-fit: cover; border-radius: 12px; margin-bottom: 10px; }
+        .btn { display: inline-block; padding: 10px 20px; background: #5d84ad; color: #fff; border-radius: 8px; text-decoration: none; margin-top: 10px; }
+        .btn:hover { background: #4b9cf1; }
+        form input, form button { margin-top: 5px; width: 100%; padding: 8px; border-radius: 5px; border: none; }
+    </style>
+</head>
+<body>
+    <h1>Admin Dashboard</h1>
+    <h2>Manage Candidates</h2>
+
+    <form method="POST" action="{{ url_for('admin.add_candidate') }}" enctype="multipart/form-data">
+        <input type="text" name="name" placeholder="Candidate Name" required>
+        <input type="text" name="manifesto" placeholder="Manifesto" required>
+        <input type="file" name="image" accept="image/*">
+        <button type="submit">Add Candidate</button>
+    </form>
+
+    <h2>Existing Candidates</h2>
+    <div class="candidate-grid">
+        {% for candidate in candidates %}
+        <div class="candidate-card">
+            {% if candidate.image_filename %}
+            <img src="{{ url_for('static', filename='uploads/' + candidate.image_filename) }}" alt="{{ candidate.name }}">
+            {% endif %}
+            <strong>{{ candidate.name }}</strong>
+            <p>{{ candidate.manifesto or '' }}</p>
+            <a href="{{ url_for('admin.delete_candidate', id=candidate.id) }}" class="btn">Delete</a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <a href="{{ url_for('admin.results') }}" class="btn">View Election Results</a>
+</body>
+</html>

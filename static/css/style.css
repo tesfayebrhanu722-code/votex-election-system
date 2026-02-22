@@ -1,0 +1,224 @@
+/* ==============================
+   Global Styles
+============================== */
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #1e2533;
+    color: #ffffff;
+}
+
+a {
+    text-decoration: none;
+    color: #4b9cf1;
+    transition: color 0.2s;
+}
+
+a:hover {
+    color: #1c7bd3;
+}
+
+/* ==============================
+   Container
+============================== */
+.container {
+    width: 90%;
+    max-width: 700px;
+    margin: 50px auto;
+    background-color: #252d42;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+}
+
+/* ==============================
+   Headings
+============================== */
+h1, h2, h3 {
+    color: #1c7bd3;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+/* ==============================
+   Forms
+============================== */
+form {
+    display: flex;
+    flex-direction: column;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+textarea {
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #3b4a6b;
+    margin-bottom: 15px;
+    background-color: #1b2430;
+    color: #ffffff;
+    font-size: 14px;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #b0c4de;
+}
+
+button {
+    padding: 12px;
+    border-radius: 8px;
+    border: none;
+    background-color: #5d84ad;
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+button:hover {
+    background-color: #4b9cf1;
+}
+
+/* ==============================
+   Alerts / Flash Messages
+============================== */
+.alert {
+    padding: 10px 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.alert-success {
+    background-color: #4caf50;
+    color: white;
+}
+
+.alert-error {
+    background-color: #f44336;
+    color: white;
+}
+
+/* ==============================
+   Links
+============================== */
+.text-center a {
+    font-weight: 500;
+}
+
+/* ==============================
+   Candidate Cards / Grid
+============================== */
+.candidate-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.candidate-card {
+    background-color: #252d42;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+    transition: transform 0.2s, background-color 0.2s;
+}
+
+.candidate-card:hover {
+    transform: translateY(-5px);
+    background-color: #2a3750;
+}
+
+.candidate-card img {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 2px solid #3b4a6b;
+    margin-bottom: 10px;
+}
+
+.candidate-details strong {
+    display: block;
+    font-size: 18px;
+    margin-bottom: 5px;
+    color: #ffffff;
+}
+
+.candidate-details em {
+    display: block;
+    font-size: 14px;
+    color: #b0c4de;
+    font-style: normal;
+}
+
+/* ==============================
+   Voted Confirmation
+============================== */
+.voted {
+    background-color: #252d42;
+    padding: 30px;
+    border-radius: 12px;
+    text-align: center;
+    color: #4b9cf1;
+    font-size: 22px;
+    font-weight: bold;
+    box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+}
+
+.voted p {
+    font-size: 16px;
+    color: #b0c4de;
+    word-break: break-word;
+}
+
+.voted a {
+    display: inline-block;
+    margin-top: 15px;
+    text-decoration: underline;
+}
+
+/* ==============================
+   Admin Specific
+============================== */
+.admin-btn {
+    display: inline-block;
+    margin-top: 10px;
+    color: #ff6b6b;
+    font-weight: bold;
+}
+
+.admin-btn:hover {
+    color: #ff3b3b;
+}
+
+hr {
+    margin: 30px 0;
+    border: 1px solid #2d3e55;
+}
+
+/* ==============================
+   OTP Timer
+============================== */
+.timer {
+    margin-top: 10px;
+    font-size: 16px;
+    color: #ff6b6b;
+    text-align: center;
+}
+
+/* ==============================
+   Responsive
+============================== */
+@media (max-width: 768px) {
+    .container {
+        width: 95%;
+        padding: 20px;
+    }
+
+    .candidate-card img {
+        width: 120px;
+        height: 120px;
+    }
+}

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Your Vote Receipt</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #1e2533; color: white; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .receipt-card { background: #252d42; padding: 40px; border-radius: 15px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid #4b9cf1; max-width: 500px; }
+        .hash-box { background: #1a1a1a; padding: 15px; border-radius: 8px; color: #4b9cf1; font-family: monospace; word-break: break-all; margin: 20px 0; border: 1px solid #333; }
+        .btn { display: inline-block; padding: 12px 24px; background: #5d84ad; color: white; text-decoration: none; border-radius: 8px; margin: 10px; transition: 0.3s; }
+        .btn:hover { background: #4b9cf1; }
+    </style>
+</head>
+<body>
+    <div class="receipt-card">
+        <h2 style="color: #4b9cf1;">✅ Vote Successfully Cast</h2>
+        <p>Your identity is hidden, but your vote is secured.</p>
+        
+        <div class="hash-box">
+            <strong>Your Receipt Hash:</strong><br>
+            {{ vote_hash }}
+        </div>
+        
+        <a href="{{ url_for('verify.verify_vote') }}" class="btn">Verify in Ledger</a>
+        <br>
+        <a href="{{ url_for('auth.dashboard') }}" style="color: #b0c4de; text-decoration: none; font-size: 14px;">← Back to Home Dashboard</a>
+    </div>
+</body>
+</html>

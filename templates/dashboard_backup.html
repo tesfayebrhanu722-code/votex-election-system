@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoteX - Dashboard</title>
+    <style>
+        :root {
+            --bg-body: #0b0f1a;
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --accent-blue: #38bdf8;
+            --text-white: #f1f5f9;
+            --text-muted: #94a3b8;
+            --danger: #f43f5e;
+        }
+
+        body { 
+            margin: 0; 
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            background-color: var(--bg-body); 
+            color: var(--text-white);
+            background-image: radial-gradient(circle at top right, #1e293b, #0b0f1a);
+            min-height: 100vh;
+        }
+
+        /* --- HEADER & SEARCH --- */
+        .header-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 5%;
+            background: rgba(11, 15, 26, 0.8);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .search-container {
+            flex-grow: 1;
+            max-width: 400px;
+            margin: 0 20px;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 10px 15px;
+            border-radius: 20px;
+            border: 1px solid #334155;
+            background: #1e293b;
+            color: white;
+            outline: none;
+        }
+
+        .search-bar:focus { border-color: var(--accent-blue); }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            height: 100%; width: 0; position: fixed; z-index: 300; top: 0; right: 0;
+            background-color: #1e293b; overflow-x: hidden; transition: 0.4s; padding-top: 60px;
+        }
+        .sidebar a { padding: 15px 30px; text-decoration: none; font-size: 18px; color: var(--text-white); display: block; }
+        .sidebar a:hover { background: #334155; color: var(--accent-blue); }
+
+        /* --- CANDIDATE GRID --- */
+        .container { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+        
+        .candidate-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--glass-bg);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent-blue);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        .candidate-img {
+            width: 110px; height: 110px; border-radius: 50%;
+            object-fit: cover; border: 4px solid var(--accent-blue);
+            margin: 0 auto 20px;
+        }
+
+        .manifesto { color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; margin-bottom: 20px; }
+
+        /* --- MODAL BOX --- */
+        .modal {
+            display: none; position: fixed; z-index: 400; left: 0; top: 0;
+            width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px);
+        }
+        .modal-content {
+            background: #1e293b; margin: 15% auto; padding: 30px; border-radius: 20px;
+            width: 80%; max-width: 500px; border: 1px solid var(--accent-blue); position: relative;
+        }
+        .close { color: white; float: right; font-size: 28px; cursor: pointer; }
+
+        .vote-btn {
+            background: var(--accent-blue); color: #0b0f1a; padding: 12px 30px;
+            border-radius: 12px; border: none; font-weight: bold; cursor: pointer; width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header-nav">
+        <div style="font-size: 1.5rem; font-weight: 800; color: var(--accent-blue);">VOTE<span style="color:white;">X</span></div>
+        
+        <div class="search-container">
+            <input type="text" id="searchInput" class="search-bar" placeholder="Search candidates..." onkeyup="searchCandidates()">
+        </div>
+
+        <div style="cursor:pointer; font-size: 24px;" onclick="openNav()">&#9776;</div>
+    </header>
+
+    <div id="mySidebar" class="sidebar">
+        <a href="javascript:void(0)" style="font-size: 30px;" onclick="closeNav()">&times;</a>
+        <h3 style="padding: 0 30px; color: var(--accent-blue);">Settings</h3>
+        {% if has_voted %}
+            <a href="{{ url_for('auth.view_receipt') }}">📄 View Receipt</a>
+        {% endif %}
+        <a href="{{ url_for('verify.verify_vote') }}">🛡️ Verify Vote</a>
+        <a href="javascript:void(0)" onclick="openModal()">👥 Our Group</a>
+        <hr style="border: 0; border-top: 1px solid #334155; margin: 20px 0;">
+        <a href="{{ url_for('auth.logout') }}" style="color: var(--danger);">Logout ⏻</a>
+    </div>
+
+    <div class="container">
+        <h1 style="text-align: center; margin-bottom: 40px;">{{ 'Live Tally' if has_voted else 'Cast Your Vote' }}</h1>
+        
+        {% if not has_voted %}
+        <form id="voteForm" method="POST" action="{{ url_for('vote.cast_vote') }}">
+            <input type="hidden" name="token_str" value="{{ token }}">
+        {% endif %}
+
+        <div class="candidate-grid" id="candidateGrid">
+            {% for candidate in candidates %}
+            <div class="card candidate-card">
+                {% if candidate.image_filename %}
+                    <img src="{{ url_for('static', filename='uploads/' + candidate.image_filename) }}" class="candidate-img">
+                {% endif %}
+                <h2 class="name-target">{{ candidate.name }}</h2>
+                <p class="manifesto">"{{ candidate.manifesto or 'Dedicated to student excellence and campus innovation.' }}"</p>
+
+                {% if not has_voted %}
+                <label style="cursor: pointer; display: block; background: rgba(56, 189, 248, 0.1); padding: 10px; border-radius: 10px;">
+                    <input type="radio" name="choice" value="{{ candidate.id }}" required> Select Candidate
+                </label>
+                {% else %}
+                    {% for c_obj, count in tally %}
+                        {% if c_obj.id == candidate.id %}
+                            <div style="font-size: 1.8rem; font-weight: bold; color: var(--accent-blue);">{{ count }} <span style="font-size: 1rem; color: var(--text-muted);">Votes</span></div>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if not has_voted %}
+            <div style="text-align: center; margin-top: 50px;">
+                <button type="submit" class="vote-btn" style="max-width: 300px;">Submit Anonymous Ballot</button>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+
+    <div id="aboutModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 style="color: var(--accent-blue);">Our Development Team</h2>
+            <p>This Secure Election System was built as a collaborative group project to ensure campus democracy through technology.</p>
+            <ul style="list-style: none; padding: 0; color: var(--text-muted);">
+                <li>🚀 <strong>Abusha</strong> - Lead Developer</li>
+                <li>🛠️ [Partner Name] - Backend Engineer</li>
+                <li>🎨 [Partner Name] - UI/UX Designer</li>
+            </ul>
+            <p style="font-size: 0.8rem; margin-top: 20px;">Built with Flask, SQLAlchemy, and SHA-256 Security.</p>
+        </div>
+    </div>
+
+    <script>
+        function openNav() { document.getElementById("mySidebar").style.width = "300px"; }
+        function closeNav() { document.getElementById("mySidebar").style.width = "0"; }
+        
+        function openModal() { document.getElementById("aboutModal").style.display = "block"; closeNav(); }
+        function closeModal() { document.getElementById("aboutModal").style.display = "none"; }
+
+        function searchCandidates() {
+            let input = document.getElementById('searchInput').value.toLowerCase();
+            let cards = document.getElementsByClassName('candidate-card');
+            for (let i = 0; i < cards.length; i++) {
+                let name = cards[i].querySelector('.name-target').innerText.toLowerCase();
+                cards[i].style.display = name.includes(input) ? "" : "none";
+            }
+        }
+
+        window.onclick = function(event) {
+            let modal = document.getElementById('aboutModal');
+            if (event.target == modal) { modal.style.display = "none"; }
+        }
+    </script>
+</body>
+</html>

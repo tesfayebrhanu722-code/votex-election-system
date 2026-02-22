@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Verify Vote</title>
+    <style>
+        body {
+            margin-top: 80px;
+            font-family: Arial, sans-serif;
+            background-color: #223147;
+            display: grid;
+            justify-content: center;
+            align-items: center;
+            color: #ddd;
+        }
+        form {
+            background-color: #202936;
+            padding: 30px;
+            border-radius: 10px;
+            width: 320px;
+        }
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 5px;
+            border: none;
+        }
+        button {
+            background-color: #5d84ad;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #4b9cf1;
+        }
+        .ok { color: #4caf50; }
+        .bad { color: #f44336; }
+    </style>
+</head>
+<body>
+
+
+   <form method="POST">
+    <h2>Verify Your Vote</h2>
+    <input type="text" name="vote_hash" placeholder="Enter your vote hash" required>
+    <button type="submit">Verify</button>
+
+    {% if found is not none %}
+        {% if found %}
+            <p class="ok">✔ Your vote is recorded in the blockchain.</p>
+        {% else %}
+            <p class="bad">✖ Vote not found in ledger.</p>
+        {% endif %}
+    {% endif %}
+
+    <div style="margin-top: 20px; border-top: 1px solid #3b4a6b; padding-top: 15px;">
+        <a href="{{ url_for('auth.dashboard') }}" style="color: #4b9cf1; text-decoration: none; font-size: 14px;">
+            ← Return to Home Dashboard
+        </a>
+    </div>
+</form>
+</body>
+</html>

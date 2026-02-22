@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cast Vote</title>
+</head>
+<body>
+<h2>Cast Your Vote</h2>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <ul>
+      {% for category, message in messages %}
+        <li style="color: {% if category == 'error' %}red{% else %}green{% endif %}">
+            {{ message }}
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endwith %}
+
+<form method="POST" action="{{ url_for('vote.cast_vote') }}">
+    <label>Voting Token:</label><br>
+    <input type="text" name="token" required><br><br>
+
+    <label>Select Candidate:</label><br>
+    {% for candidate in candidates %}
+        <input type="radio" name="choice" value="{{ candidate.id }}" required>
+        {{ candidate.name }}<br>
+    {% endfor %}
+
+    <br>
+    <button type="submit">Submit Vote</button>
+</form>
+
+</body>
+</html>
